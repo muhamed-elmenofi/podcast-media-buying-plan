@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Podcast Media Buying Plan - Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800;900&family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #fcfcfc;
+        }
+        .arabic-font { font-family: 'Noto Sans Arabic', sans-serif; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation: fadeIn 0.6s ease-out forwards; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const icons = {
+                mic: <g><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="23" /><line x1="8" y1="23" x2="16" y2="23" /></g>,
+                rocket: <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2zM9 12H4s.55-3.03 2-5c1.62-2.2 5-3 5-3l1 1M12 15v5s3.03-.55 5-2c2.2-1.62 3-5 3-5l-1-1" />,
+                trending: <g><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></g>,
+                target: <g><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></g>,
+                users: <g><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></g>,
+                zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
+                mail: <g><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22 6 12 13 2 6"/></g>,
+                dollar: <g><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></g>,
+                layout: <g><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></g>,
+                check: <polyline points="20 6 9 17 4 12" />,
+                briefcase: <g><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></g>,
+                star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
+                search: <g><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></g>,
+                shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            };
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    {icons[name]}
+                </svg>
+            );
+        };
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('cover');
+
+            const tabs = [
+                { id: 'cover', label: 'Cover', icon: 'mic' },
+                { id: 'summary', label: 'Strategic Summary', icon: 'layout' },
+                { id: 'phase1', label: '01. Testing', icon: 'target' },
+                { id: 'phase2', label: '02. Scaling', icon: 'rocket' },
+                { id: 'phase3', label: '03. Closing', icon: 'zap' },
+                { id: 'results', label: 'Outcome Forecast', icon: 'dollar' },
+                { id: 'audience', label: 'Target Audience', icon: 'users' },
+                { id: 'content', label: 'Content Vault', icon: 'mail' },
+                { id: 'thanks', label: 'Finalizing', icon: 'check' }
+            ];
+
+            return (
+                <div className="min-h-screen flex flex-col items-center p-4 md:p-8">
+                    {/* Header */}
+                    <header className="w-full max-w-7xl bg-white p-6 rounded-[2rem] shadow-sm flex flex-col md:flex-row justify-between items-center mb-8 border-b-4 border-[#e62b1e] sticky top-4 z-50">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-[#e62b1e] rounded-2xl flex items-center justify-center text-white shadow-lg shrink-0">
+                                <Icon name="mic" size={24} />
+                            </div>
+                            <div className="flex flex-col">
+                                <h1 className="text-3xl font-black uppercase tracking-tighter italic leading-none">PODCAST</h1>
+                                <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] mt-1">MEDIA BUYING PLAN</p>
+                            </div>
+                        </div>
+                        <div className="mt-4 md:mt-0 flex gap-1 overflow-x-auto pb-2 scrollbar-hide max-w-full">
+                            {tabs.map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`px-4 py-2 rounded-full text-[9px] font-black uppercase transition-all whitespace-nowrap ${
+                                        activeTab === tab.id ? 'bg-[#e62b1e] text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+                    </header>
+
+                    <main className="w-full max-w-7xl">
+                        {/* --- Cover --- */}
+                        {activeTab === 'cover' && (
+                            <div className="animate-in min-h-[600px] flex flex-col items-center justify-center text-center relative overflow-hidden bg-slate-900 rounded-[3rem] text-white p-12 shadow-2xl">
+                                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#e62b1e] opacity-20 blur-[150px] rounded-full"></div>
+                                <div className="relative z-10 space-y-8">
+                                    <div className="bg-[#e62b1e] px-6 py-2 rounded-full text-[12px] font-black tracking-[0.5em] uppercase inline-block shadow-lg">2026 MEDIA BLUEPRINT</div>
+                                    <h1 className="text-7xl md:text-9xl font-black leading-none tracking-tighter italic uppercase">PODCAST <br/> <span className="text-slate-400">AS A</span> <br/> <span className="text-[#e62b1e]">SERVICE</span></h1>
+                                    <div className="w-24 h-2 bg-white mx-auto"></div>
+                                    <p className="text-2xl text-slate-300 font-bold max-w-3xl mx-auto italic uppercase tracking-widest leading-relaxed">Transforming Audio Content into Sustainable High-Yield Business Assets</p>
+                                    <div className="pt-16">
+                                        <p className="text-3xl font-black italic tracking-tight underline decoration-[#e62b1e] underline-offset-8">Mohamed Elmenofi</p>
+                                        <p className="text-[10px] font-black text-red-500 uppercase tracking-[0.4em] mt-4">Performance Marketing Officer</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Summary (RESTORED PHASES) --- */}
+                        {activeTab === 'summary' && (
+                            <div className="animate-in space-y-8">
+                                <div className="text-center mb-12">
+                                    <h2 className="text-5xl font-black italic uppercase text-slate-900 leading-none">THE 50K <span className="text-[#e62b1e]">ALLOCATION</span></h2>
+                                    <p className="text-slate-400 font-bold uppercase text-xs tracking-[0.4em] mt-4 italic">Strategic Budget Distribution & Project Roadmap</p>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="bg-white p-10 rounded-[2.5rem] shadow-sm border-2 border-slate-50 text-center space-y-2 group hover:border-blue-500 transition-all">
+                                        <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Meta Allocation</p>
+                                        <h3 className="text-4xl font-black">35,000<span className="text-xs ml-1">EGP</span></h3>
+                                        <p className="text-[9px] font-bold text-slate-400 italic">Total Share (70%)</p>
+                                    </div>
+                                    <div className="bg-white p-10 rounded-[2.5rem] shadow-sm border-2 border-slate-50 text-center space-y-2 group hover:border-slate-900 transition-all">
+                                        <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest">TikTok Allocation</p>
+                                        <h3 className="text-4xl font-black">15,000<span className="text-xs ml-1">EGP</span></h3>
+                                        <p className="text-[9px] font-bold text-slate-400 italic">Total Share (30%)</p>
+                                    </div>
+                                    <div className="bg-slate-900 p-10 rounded-[2.5rem] shadow-sm text-center text-white space-y-2">
+                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Campaign Period</p>
+                                        <h3 className="text-4xl font-black italic text-[#e62b1e]">30 DAYS</h3>
+                                        <p className="text-[9px] font-bold opacity-60 italic uppercase tracking-widest leading-none mt-2">10 Days Per Phase</p>
+                                    </div>
+                                </div>
+                                {/* Restored Phases Roadmap Block */}
+                                <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 relative overflow-hidden">
+                                    <h4 className="text-xl font-black italic mb-8 border-l-4 border-[#e62b1e] pl-4 uppercase italic">Phase Roadmap (10-10-10)</h4>
+                                    <div className="flex flex-col md:flex-row gap-4">
+                                        {[
+                                            { phase: "01. Testing Phase", budget: "15,000 EGP", color: "bg-blue-600", days: "Day 1 - 10" },
+                                            { phase: "02. Scaling Phase", budget: "25,000 EGP", color: "bg-emerald-600", days: "Day 11 - 20" },
+                                            { phase: "03. Closing Phase", budget: "10,000 EGP", color: "bg-[#e62b1e]", days: "Day 21 - 30" }
+                                        ].map((p, i) => (
+                                            <div key={i} className="flex-1 p-8 bg-slate-50 rounded-3xl border border-slate-100 flex flex-col justify-between hover:shadow-md transition-all">
+                                                <div>
+                                                    <span className={`${p.color} text-white text-[8px] font-black px-3 py-1 rounded-full uppercase mb-4 inline-block`}>{p.days}</span>
+                                                    <h5 className="text-xl font-black mb-1 italic">{p.phase}</h5>
+                                                    <p className="text-3xl font-black text-slate-900 italic mt-4">{p.budget}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Phase 1 --- */}
+                        {activeTab === 'phase1' && (
+                            <div className="animate-in space-y-8">
+                                <div className="flex justify-between items-end border-b-2 border-slate-100 pb-8">
+                                    <div>
+                                        <h2 className="text-4xl font-black italic uppercase italic">PHASE 01: <span className="text-blue-600">TESTING</span></h2>
+                                        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 italic">Hook Validation & Audience Discovery (1,500 EGP/Day)</p>
+                                    </div>
+                                    <div className="bg-blue-600 text-white p-5 rounded-3xl text-center shadow-lg">
+                                        <p className="text-2xl font-black italic">15,000 <span className="text-xs">EGP</span></p>
+                                        <p className="text-[8px] font-black uppercase opacity-70 tracking-widest leading-none mt-2">PHASE TOTAL</p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 space-y-6">
+                                        <h4 className="text-xl font-black italic border-b pb-4 flex items-center gap-2 uppercase tracking-tighter italic"><Icon name="target" className="text-blue-600" /> Daily Campaign Split</h4>
+                                        <div className="space-y-4">
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-r-8 border-blue-500 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">Meta Lead Forms</p><p className="text-[10px] text-slate-400 font-bold uppercase">Testing 3 Hooks for Filtration</p></div>
+                                                <span className="font-black text-blue-600 text-xl">700 EGP</span>
+                                            </div>
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-r-8 border-blue-500 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">Meta Direct Messages</p><p className="text-[10px] text-slate-400 font-bold uppercase">Immediate Consultant Interaction</p></div>
+                                                <span className="font-black text-blue-600 text-xl">500 EGP</span>
+                                            </div>
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-r-8 border-blue-500 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">TikTok Lead Gen</p><p className="text-[10px] text-slate-400 font-bold uppercase">Targeting Content Creators & Agencies</p></div>
+                                                <span className="font-black text-blue-600 text-xl">300 EGP</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="bg-slate-900 p-10 rounded-[3rem] text-white space-y-6 relative overflow-hidden flex flex-col justify-center shadow-xl">
+                                        <div className="absolute top-0 right-0 p-8 opacity-10"><Icon name="target" size={150}/></div>
+                                        <h4 className="text-2xl font-black italic uppercase text-blue-400 border-b border-white/10 pb-4 underline underline-offset-8">Strategic Logic</h4>
+                                        <p className="text-sm font-bold leading-relaxed text-left italic">Goal: "Data Acquisition". We use broad targeting to allow algorithms to identify high-engagement segments. Lead filtering is active to qualify CEOs from day one.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Phase 2 --- */}
+                        {activeTab === 'phase2' && (
+                            <div className="animate-in space-y-8">
+                                <div className="flex justify-between items-end border-b-2 border-slate-100 pb-8">
+                                    <div>
+                                        <h2 className="text-4xl font-black italic uppercase italic">PHASE 02: <span className="text-emerald-600">SCALING</span></h2>
+                                        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 italic text-left">Amplifying Winning Assets (2,500 EGP/Day)</p>
+                                    </div>
+                                    <div className="bg-emerald-600 text-white p-5 rounded-3xl text-center shadow-lg">
+                                        <p className="text-2xl font-black italic">25,000 <span className="text-xs">EGP</span></p>
+                                        <p className="text-[8px] font-black uppercase opacity-70 tracking-widest leading-none mt-2">PHASE TOTAL</p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 space-y-6">
+                                        <h4 className="text-xl font-black italic border-b pb-4 flex items-center gap-2 uppercase tracking-tighter italic"><Icon name="trending" className="text-emerald-600" /> Scaled Campaign Split</h4>
+                                        <div className="space-y-4">
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-l-8 border-emerald-500 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">Meta Scaling Forms</p><p className="text-[10px] text-slate-400 font-bold uppercase">Winner Hook + LAL 1%</p></div>
+                                                <span className="font-black text-emerald-600 text-xl">1,200 EGP</span>
+                                            </div>
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-l-8 border-emerald-500 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">Conversion LP</p><p className="text-[10px] text-slate-400 font-bold uppercase">Direct VSL Funneling</p></div>
+                                                <span className="font-black text-emerald-600 text-xl">800 EGP</span>
+                                            </div>
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-l-8 border-emerald-500 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">TikTok Scaled Ads</p><p className="text-[10px] text-slate-400 font-bold uppercase">Scaling UGC Success Stories</p></div>
+                                                <span className="font-black text-emerald-600 text-xl">500 EGP</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="bg-slate-900 p-10 rounded-[3rem] text-white space-y-6 relative overflow-hidden flex flex-col justify-center shadow-xl">
+                                        <div className="absolute top-0 right-0 p-8 opacity-10"><Icon name="rocket" size={150}/></div>
+                                        <h4 className="text-2xl font-black italic uppercase text-emerald-400 border-b border-white/10 pb-4 underline underline-offset-8 tracking-tighter">Scaling Scenario A</h4>
+                                        <p className="text-sm font-bold leading-relaxed text-left italic">Aggressive budget scaling for the winning creative. 1% LAL and 3% LAL audiences implemented to drive down CPL to target range.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Phase 3 --- */}
+                        {activeTab === 'phase3' && (
+                            <div className="animate-in space-y-8">
+                                <div className="flex justify-between items-end border-b-2 border-slate-100 pb-8">
+                                    <div>
+                                        <h2 className="text-4xl font-black italic uppercase italic">PHASE 03: <span className="text-[#e62b1e]">CLOSING</span></h2>
+                                        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 italic text-left underline decoration-red-200">Deal Closing via Warm Audience Retargeting (1,000 EGP/Day)</p>
+                                    </div>
+                                    <div className="bg-[#e62b1e] text-white p-5 rounded-3xl text-center shadow-lg">
+                                        <p className="text-2xl font-black italic">10,000 <span className="text-xs">EGP</span></p>
+                                        <p className="text-[8px] font-black uppercase opacity-70 tracking-widest leading-none mt-2">PHASE TOTAL</p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 space-y-6">
+                                        <h4 className="text-xl font-black italic border-b pb-4 flex items-center gap-2 uppercase tracking-tighter italic"><Icon name="zap" className="text-[#e62b1e]" /> Retargeting Mix</h4>
+                                        <div className="space-y-4">
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-r-8 border-red-600 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">Lead Forms (Retargeting)</p><p className="text-[10px] text-slate-400 font-bold uppercase">Targeting Page Visitors & Viewers</p></div>
+                                                <span className="font-black text-[#e62b1e] text-xl">500 EGP</span>
+                                            </div>
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-r-8 border-red-600 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">Messages (Retargeting)</p><p className="text-[10px] text-slate-400 font-bold uppercase">Direct Closing via WA/Messenger</p></div>
+                                                <span className="font-black text-[#e62b1e] text-xl">300 EGP</span>
+                                            </div>
+                                            <div className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border-r-8 border-red-600 shadow-sm">
+                                                <div className="text-left"><p className="text-sm font-black italic">TikTok Leads (Warm)</p><p className="text-[10px] text-slate-400 font-bold uppercase">Retargeting TikTok Engagers</p></div>
+                                                <span className="font-black text-[#e62b1e] text-xl">200 EGP</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="bg-slate-900 p-10 rounded-[3rem] text-white space-y-6 relative overflow-hidden flex flex-col justify-center shadow-xl">
+                                        <div className="absolute top-0 right-0 p-8 opacity-10"><Icon name="shield" size={150}/></div>
+                                        <h4 className="text-2xl font-black italic uppercase text-red-500 border-b border-white/10 pb-4 underline underline-offset-8">Retargeting Strategy</h4>
+                                        <p className="text-sm font-bold leading-relaxed text-left italic">Zero cold targeting. 100% of budget spent on individuals who previously interacted. Heavy use of "Lead Forms" for ease of conversion and "Direct Messaging" for contract negotiation.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Results --- */}
+                        {activeTab === 'results' && (
+                            <div className="animate-in space-y-8 text-center">
+                                <div className="mb-12">
+                                    <h2 className="text-5xl font-black italic uppercase text-slate-900 leading-none tracking-tight">THE <span className="text-[#e62b1e]">HARVEST</span></h2>
+                                    <p className="text-slate-400 font-bold uppercase text-xs tracking-[0.4em] mt-4 italic text-black text-right">Outcome Projections based on 50,000 EGP Total Spend</p>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    {[
+                                        { label: "Estimated Reach", val: "1.2M - 1.5M", sub: "IMPRESSIONS" },
+                                        { label: "Qualified Enquiries", val: "180 - 250", sub: "LEAD FORMS" },
+                                        { label: "Direct Enquiries", val: "300 - 450", sub: "WA CONVERSATIONS" },
+                                        { label: "Target CPL (Avg)", val: "200-300 EGP", sub: "COST PER LEAD" }
+                                    ].map((item, i) => (
+                                        <div key={i} className="bg-white p-8 rounded-[2.5rem] border-2 border-slate-50 text-center group hover:border-[#e62b1e] transition-all hover:shadow-lg">
+                                            <p className="text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">{item.label}</p>
+                                            <p className="text-3xl font-black text-slate-900 italic leading-none mb-4">{item.val}</p>
+                                            <p className="text-[8px] font-bold text-[#e62b1e] italic uppercase tracking-[0.2em]">{item.sub}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="bg-[#111] p-12 rounded-[4rem] shadow-2xl text-center text-white relative overflow-hidden mt-12 border-t-8 border-[#e62b1e]">
+                                    <div className="absolute top-0 right-0 p-10 opacity-10"><Icon name="trending" size={200}/></div>
+                                    <h4 className="text-2xl font-black italic uppercase mb-2">Projected ROAS Potential</h4>
+                                    <div className="text-8xl font-black text-[#e62b1e] my-8 drop-shadow-lg tracking-tighter italic">6.5x - 8.2x</div>
+                                    <p className="text-slate-400 font-bold max-w-xl mx-auto italic text-sm leading-relaxed">Closing only 5 to 10 deals (based on High-Ticket pricing) ensures full budget recovery and potential profits exceeding 1.2M EGP.</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Audience (RESTORED TO ENGLISH) --- */}
+                        {activeTab === 'audience' && (
+                            <div className="animate-in space-y-8">
+                                <div className="text-center mb-12">
+                                    <h2 className="text-5xl font-black italic uppercase text-slate-900 leading-none tracking-tight">TARGET <span className="text-[#e62b1e]">SEGMENTS</span></h2>
+                                    <p className="text-slate-400 font-bold uppercase text-xs tracking-[0.4em] mt-4 italic">Strategic Analysis of the Core Campaign Segments</p>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {[
+                                        { t: "01. SMBs & Brands", d: "Companies looking for a sustainable marketing channel to attract new clients with professional content that differentiates them from competitors.", i: "briefcase" },
+                                        { t: "02. Founders & CEO's", d: "Founders aiming to build a strong Personal Brand and transform into thought leaders to increase their company's valuation.", i: "users" },
+                                        { t: "03. Agencies & Creators", d: "Agencies intending to turn podcasts into a revenue-generating asset rather than just an audio file.", i: "trending" },
+                                        { t: "04. Individuals & Teams", d: "Any individual or entity wishing to reach a global audience with professional storytelling that leaves an impact.", i: "star" }
+                                    ].map((item, i) => (
+                                        <div key={i} className="bg-white p-10 rounded-[3rem] border-2 border-slate-50 shadow-sm flex items-start gap-6 hover:border-[#e62b1e] transition-all">
+                                            <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center shrink-0 text-[#e62b1e] shadow-inner"><Icon name={item.i} size={32}/></div>
+                                            <div>
+                                                <h4 className="text-xl font-black italic uppercase mb-2 italic">{item.t}</h4>
+                                                <p className="text-sm font-bold text-slate-500 leading-relaxed text-left">{item.d}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Content Vault (Hooks remain Arabic) --- */}
+                        {activeTab === 'content' && (
+                            <div className="animate-in space-y-16 pb-20">
+                                <div className="text-center">
+                                    <h2 className="text-5xl font-black italic uppercase text-slate-900 tracking-tighter">CONTENT <span className="text-[#e62b1e]">VAULT</span></h2>
+                                    <p className="text-slate-400 font-bold uppercase text-xs tracking-[0.4em] mt-4 italic text-black text-center">40 Ad Hooks Library (10 per target segment)</p>
+                                </div>
+                                <div className="space-y-12">
+                                    <div className="space-y-6">
+                                        <div className="flex items-center gap-3 border-b-2 border-slate-100 pb-4"><Icon name="users" className="text-[#e62b1e]"/><h3 className="text-2xl font-black italic uppercase italic">Founders & Personal Brands</h3></div>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {[
+                                                { t: "The Invisible CEO", h: "انت شاطر وشركتك ناجحة جداً.. بس ليه اسمك مش براند؟", i:"search" },
+                                                { t: "Elon Musk Effect", h: "عارف إن إيلون ماسك بيوفر على تسلا 2 مليار دولار تسويق سنوياً بسبب اسمه؟", i:"dollar" },
+                                                { t: "Permanent Asset", h: "الشركات ممكن تتباع، بس اسمك هو الحاجة الوحيدة اللي هتفضل ملكك للأبد.", i:"shield" },
+                                                { t: "VIP Passport", h: "كم فرصة ضاعت عليك لأنك ماكنتش 'معروف' في القعدة اللي اتوزعت فيها الصفقات؟", i:"star" },
+                                                { t: "Done-For-You", h: "انت عليك الكلام، وإحنا علينا الفكرة والضيوف والمونتاج والتوزيع.. فريق ميديا كامل في جيبك.", i:"briefcase" },
+                                                { t: "Thought Leader", h: "ليه تمشي ورا السوق.. لما بكلمة منك تخلي السوق هو اللي يمشي وراك؟", i:"trending" },
+                                                { t: "Pricing Power", h: "الناس بتدفع 10 أضعاف السعر لمجرد إنها واثقة في الاسم اللي ورا الخدمة.", i:"dollar" },
+                                                { t: "Talent Magnet", h: "ليه أشطر الموظفين بيسيبوا شركات مستقرة عشان يشتغلوا مع قادة ملهمين؟", i:"users" },
+                                                { t: "Investor's Bet", h: "المستثمر بيبص على 'الجوكى' قبل ما يبص على 'الحصان'.. اسمك هو ضمان استثمارك.", i:"trending" },
+                                                { t: "Crisis Shield", h: "لما شركتك تقع في أزمة، اسمك هو اللي هينقذ سمعتها.. مش اللوجو بتاعك.", i:"shield" }
+                                            ].map((hook, i) => (
+                                                <div key={i} className="bg-slate-900 p-6 rounded-[2rem] border-r-8 border-[#e62b1e] shadow-xl text-right space-y-2 flex flex-col justify-center min-h-[120px] group hover:scale-[1.02] transition-transform text-white">
+                                                    <div className="flex items-center gap-2 mb-1 justify-end">
+                                                        <span className="text-[9px] font-black text-[#e62b1e] uppercase tracking-widest">{i+1}. {hook.t}</span>
+                                                        <Icon name={hook.i} size={14} className="text-white opacity-40"/>
+                                                    </div>
+                                                    <p className="font-black text-sm italic leading-relaxed arabic-font" dir="rtl">"{hook.h}"</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="space-y-6">
+                                        <div className="flex items-center gap-3 border-b-2 border-slate-100 pb-4"><Icon name="layout" className="text-blue-600"/><h3 className="text-2xl font-black italic uppercase italic">SMBs & Brands</h3></div>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {[
+                                                { t: "Trust Builder", h: "الناس بتشتري من اللي بتثق فيه.. والبودكاست هو أسرع طريق لبناء الثقة العمياء.", i:"shield" },
+                                                { t: "SEO Dominator", h: "خلي شركتك موجودة في كل مكان.. من جوجل لسبوتيفاي لليوتيوب، بمجهود تسجيل واحد.", i:"search" },
+                                                { t: "Content Multiplier", h: "حلقة بودكاست واحدة بتطلع منها 30 قطعة محتوى لشهر كامل.. وفر 80% من مجهود التسويق.", i:"briefcase" },
+                                                { t: "The 24/7 Salesman", h: "تخيل قناة تسويقية بتشرح خدماتك لعملائك 24 ساعة بمحتوى احترافي بيبيع من غير ما يتكلم.", i:"trending" },
+                                                { t: "Inbound Machine", h: "وقف الصيد بالرمح وابدأ الصيد بالشبكة.. خلي العملاء هما اللي يدوروا عليك.", i:"target" },
+                                                { t: "Voice Of Industry", h: "امتلك الرواية في مجالك وخليك الشركة اللي بتعلم المنافسين أصول البيزنس.", i:"mic" },
+                                                { t: "Professional Edge", h: "ليه تبان شركة صغيرة لما ممكن تبان إمبراطورية بمحتوى ميديا احترافي؟", i:"star" },
+                                                { t: "Human Connection", h: "في عصر الـ AI، صوتك الحقيقي هو الحاجة الوحيدة اللي هتميز شركتك عن المنافسين.", i:"users" },
+                                                { t: "Customer Retention", h: "خليك مع عميلك وهو بيسوق، وهو في الجيم.. ابني علاقة يومية مش مجرد بيعة.", i:"zap" },
+                                                { t: "High-Ticket Closer", h: "العميل اللي بيسمعك ساعة، أسهل 10 مرات في الإغلاق من العميل اللي شاف إعلان 30 ثانية.", i:"dollar" }
+                                            ].map((hook, i) => (
+                                                <div key={i} className="bg-slate-900 p-6 rounded-[2rem] border-r-8 border-blue-600 shadow-xl text-right space-y-2 flex flex-col justify-center min-h-[120px] group hover:scale-[1.02] transition-transform text-white">
+                                                    <div className="flex items-center gap-2 mb-1 justify-end">
+                                                        <span className="text-[9px] font-black text-blue-500 uppercase tracking-widest">{i+1}. {hook.t}</span>
+                                                        <Icon name={hook.i} size={14} className="text-white opacity-40"/>
+                                                    </div>
+                                                    <p className="font-black text-sm italic leading-relaxed arabic-font" dir="rtl">"{hook.h}"</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- Thanks --- */}
+                        {activeTab === 'thanks' && (
+                            <div className="animate-in flex flex-col items-center justify-center min-h-[600px] text-center space-y-12">
+                                <h2 className="text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tight">THANK YOU FOR <br/> <span className="text-[#e62b1e] underline decoration-[10px] underline-offset-[16px]">YOUR TRUST.</span></h2>
+                                <div className="w-24 h-2 bg-[#e62b1e]"></div>
+                                <div className="space-y-4">
+                                    <h4 className="text-4xl font-black italic uppercase text-slate-900 underline decoration-slate-200 decoration-4 underline-offset-8">Mohamed Elmenofi</h4>
+                                    <p className="text-[#e62b1e] font-black text-sm uppercase tracking-[0.4em]">Performance Marketing Officer</p>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="w-full max-w-7xl mt-10 py-10 border-t border-slate-100 flex justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-widest italic">
+                        <span>© 2026 PODCAST STRATEGIC BLUEPRINT</span>
+                        <div className="flex gap-4">
+                            <span className="text-[#e62b1e]">#PerformanceGrowth</span>
+                            <span>#MohamedElmenofiStrategy</span>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
